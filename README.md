@@ -12,14 +12,27 @@ TuneTracker is a minimalist web radio player designed for music discovery. Unlik
 
 ### 🎲 Random Play
 - **Just Press Play**: Click the play button and start listening to a random station instantly
-- **Explore More**: Use the forward/back buttons to discover more stations
+- **Explore More**: Next finds a new random station, Previous takes you back to the one you heard before
 - **Smart Selection**: Prioritizes your favorites while mixing in new discoveries
+- **No Dead Air**: Streams that fail to connect are skipped automatically
+
+### 📊 Visualizer
+- Winamp-style spectrum analyser in the now playing display
+- Click it to switch between spectrum, oscilloscope and off
+- Uses real audio data when the station allows it (CORS), a generated animation otherwise
 
 ### 🎯 Easy Navigation
 - **Keyboard Controls**:
   - `Space`: Play/Pause
-  - `→`: Next random station
-  - `←`: Previous random station
+  - `→`: Next station
+  - `←`: Previous station
+  - `↑` / `↓`: Volume
+  - `M`: Mute
+  - `F`: Favorite the current station
+  - `/`: Search
+  - `Esc`: Clear search / back to genres
+- Genres have their own URL (`#rock`), so the browser back button works
+- Lock screen and media key controls (Media Session)
 
 ### 📻 Station Categories
 - Metal & Rock

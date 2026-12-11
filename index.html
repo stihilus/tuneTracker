@@ -2,40 +2,42 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>TuneTracker - Your Personal Radio Station Browser</title>
-    
+
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="favicon.png">
-    
+
     <!-- Primary Meta Tags -->
     <meta name="title" content="TuneTracker - Your Personal Radio Station Browser">
     <meta name="description" content="Discover and listen to radio stations worldwide. Create your favorites list and enjoy music from various genres including rock, jazz, electronic, and more.">
     <meta name="keywords" content="radio, music, streaming, online radio, radio stations, music player, internet radio">
-    
+
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://tunetracker.app/">
     <meta property="og:title" content="TuneTracker - Your Personal Radio Station Browser">
     <meta property="og:description" content="Discover and listen to radio stations worldwide. Create your favorites list and enjoy music from various genres.">
     <meta property="og:image" content="https://i.ibb.co/yycZrYw/share-Image.png">
-    
+
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://tunetracker.app/">
     <meta property="twitter:title" content="TuneTracker - Your Personal Radio Station Browser">
     <meta property="twitter:description" content="Discover and listen to radio stations worldwide. Create your favorites list and enjoy music from various genres.">
     <meta property="twitter:image" content="https://i.ibb.co/yycZrYw/share-Image.png">
-    
+
     <!-- Theme Color -->
     <meta name="theme-color" content="#ffffff">
-    
+    <meta name="color-scheme" content="light">
+
     <!-- Mobile App Capable -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    
+
     <!-- Styles -->
+    <link rel="preload" href="DepartureMono-Regular.otf" as="font" type="font/otf" crossorigin>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -44,120 +46,82 @@
         <div class="background-layer"></div>
     </div>
 
-    <div class="player-container">
-        <div class="player-header">
-            <div class="now-playing">
-                <img src="TuneTracker.svg" alt="TuneTracker Logo" class="logo" id="station-art">
-                <div id="current-track" aria-live="polite">Select a station</div>
-                <div id="playback-status" class="playback-status" aria-live="polite">Idle</div>
-                <div id="current-meta" class="current-meta" aria-live="polite"></div>
+    <main class="player-container" id="player" data-state="idle">
+        <header class="player-header">
+            <img src="TuneTracker.svg" alt="TuneTracker" class="logo" width="147" height="23">
+
+            <section class="display" aria-label="Now playing">
+                <div class="display-top">
+                    <span id="playback-status" class="playback-status" role="status" aria-live="polite">Ready</span>
+                    <span id="current-format" class="current-format"></span>
+                </div>
+
+                <div class="display-main">
+                    <img id="station-art" class="station-art" alt="" hidden>
+                    <div class="display-text">
+                        <div id="current-track" class="current-track" aria-live="polite"><span class="marquee">Press play for a random station</span></div>
+                        <div id="current-meta" class="current-meta"></div>
+                    </div>
+                    <button type="button" class="heart" id="fav-current" aria-label="Add to favorites" aria-pressed="false" title="Favorite (F)" hidden>
+                        <svg viewBox="-1 -1 11 10" aria-hidden="true"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z"/></svg>
+                    </button>
+                </div>
+
+                <button type="button" class="visualizer" id="visualizer-btn" aria-label="Change visualizer mode" title="Click to change visualizer">
+                    <canvas id="visualizer" aria-hidden="true"></canvas>
+                </button>
+            </section>
+        </header>
+
+        <div class="controls">
+            <div class="transport">
+                <button type="button" class="control-btn" id="prev" aria-label="Previous station" title="Previous station (←)" disabled>
+                    <svg viewBox="0 0 12 8" aria-hidden="true"><g transform="translate(12 0) scale(-1 1)"><path d="M0 0h1v1h1v1h1v1h1v2H3v1H2v1H1v1H0z"/><path d="M5 0h1v1h1v1h1v1h1v2H8v1H7v1H6v1H5z"/><path d="M10 0h2v8h-2z"/></g></svg>
+                </button>
+                <button type="button" class="control-btn control-btn--play" id="play" aria-label="Play a random station" title="Play / pause (Space)">
+                    <svg class="icon-play" viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0h2v1h2v1h2v1h1v2H7v1H5v1H3v1H1z"/></svg>
+                    <svg class="icon-pause" viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0h2v8H1zM5 0h2v8H5z"/></svg>
+                </button>
+                <button type="button" class="control-btn" id="next" aria-label="Next random station" title="Next random station (→)">
+                    <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M0 0h1v1h1v1h1v1h1v2H3v1H2v1H1v1H0z"/><path d="M5 0h1v1h1v1h1v1h1v2H8v1H7v1H6v1H5z"/><path d="M10 0h2v8h-2z"/></svg>
+                </button>
+            </div>
+
+            <div class="volume-control" id="volume-control">
+                <button type="button" class="control-btn control-btn--small" id="mute" aria-label="Mute" aria-pressed="false" title="Mute (M)">
+                    <svg class="icon-volume" viewBox="0 0 11 8" aria-hidden="true"><path d="M0 2h3v4H0zM3 1h1v6H3zM4 0h1v8H4zM6 3h1v2H6zM8 1h1v1H8zM9 2h1v4H9zM8 6h1v1H8z"/></svg>
+                    <svg class="icon-muted" viewBox="0 0 11 8" aria-hidden="true"><path d="M0 2h3v4H0zM3 1h1v6H3zM4 0h1v8H4zM7 2h1v1H7zM10 2h1v1h-1zM8 3h2v2H8zM7 5h1v1H7zM10 5h1v1h-1z"/></svg>
+                </button>
+                <input type="range" class="volume-slider" id="volume" min="0" max="100" step="1" value="100" aria-label="Volume">
+                <output class="volume-value" id="volume-value" for="volume">100</output>
             </div>
         </div>
 
-        <div class="controls">
-            <button class="control-btn" id="prev" onclick="playPreviousStation()" aria-label="Play previous station">⏮</button>
-            <button class="control-btn" id="play" aria-label="Play or pause">⏵</button>
-            <button class="control-btn" id="next" onclick="playNextStation()" aria-label="Play next station">⏭</button>
-        </div>
-
-        <div class="volume-control">
-            <input type="range" class="volume-slider" id="volume" min="0" max="100" value="100" aria-label="Volume">
-        </div>
-
-        <div class="back-btn" role="button" tabindex="0">← BACK</div>
-        
         <div class="search-container">
-            <input type="text" class="search-input" placeholder="Search stations..." id="searchInput" aria-label="Search stations">
+            <input type="search" class="search-input" placeholder="Search all stations" id="searchInput" aria-label="Search stations" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+            <button type="button" class="search-clear" id="search-clear" aria-label="Clear search" hidden>×</button>
         </div>
 
-        <div class="categories">
-            <div class="category" data-category="favorites">FAVORITES</div>
-            <div class="category" data-category="metal">METAL</div>
-            <div class="category" data-category="ambient">AMBIENT</div>
-            <div class="category" data-category="electronic">ELECTRONIC</div>
-            <div class="category" data-category="classical">CLASSICAL</div>
-            <div class="category" data-category="rock">ROCK</div>
-            <div class="category" data-category="jazz">JAZZ</div>
-            <div class="category" data-category="hiphop">HIP-HOP</div>
-            <div class="category" data-category="blues">BLUES</div>
-            <div class="category" data-category="indie">INDIE</div>
-            <div class="category" data-category="lofi">LOFI</div>
-            <div class="category" data-category="techno">TECHNO</div>
-            <div class="category" data-category="world">WORLD</div>
-            <div class="category" data-category="game">GAME MUSIC</div>
-            
-            <!-- New Categories -->
-            <div class="category" data-category="punk">PUNK</div>
-            <div class="category" data-category="reggae">REGGAE</div>
-            <div class="category" data-category="soul">SOUL</div>
-            <div class="category" data-category="funk">FUNK</div>
-            <div class="category" data-category="country">COUNTRY</div>
-            <div class="category" data-category="disco">DISCO</div>
-            <div class="category" data-category="house">HOUSE</div>
-            <div class="category" data-category="trance">TRANCE</div>
-            <div class="category" data-category="synthwave">SYNTHWAVE</div>
-            <div class="category" data-category="latin">LATIN</div>
-            <div class="category" data-category="jazz-funk">JAZZ FUNK</div>
-            <div class="category" data-category="dnb">DRUM & BASS</div>
-            <div class="category" data-category="psytrance">PSY TRANCE</div>
-            <div class="category" data-category="darkwave">DARKWAVE</div>
-            <div class="category" data-category="industrial">INDUSTRIAL</div>
-            <div class="category" data-category="folk">FOLK</div>
-            <div class="category" data-category="gospel">GOSPEL</div>
-            <div class="category" data-category="meditation">MEDITATION</div>
-            <div class="category" data-category="christmas">CHRISTMAS</div>
-            <div class="category" data-category="oldies">OLDIES</div>
+        <div class="list-header" id="list-header" hidden>
+            <button type="button" class="back-btn" id="back" title="Back to genres (Esc)">← GENRES</button>
+            <span class="list-title" id="list-title"></span>
+            <span class="list-count" id="list-count"></span>
         </div>
 
-        <div id="favorites" class="category-content">
-            <!-- Favorites will be loaded dynamically -->
-        </div>
-        <div id="metal" class="category-content"></div>
-        <div id="ambient" class="category-content"></div>
-        <div id="electronic" class="category-content"></div>
-        <div id="classical" class="category-content"></div>
-        <div id="rock" class="category-content"></div>
-        <div id="jazz" class="category-content"></div>
-        <div id="hiphop" class="category-content"></div>
-        <div id="blues" class="category-content"></div>
-        <div id="indie" class="category-content"></div>
-        <div id="lofi" class="category-content"></div>
-        <div id="techno" class="category-content"></div>
-        <div id="world" class="category-content"></div>
-        <div id="games" class="category-content"></div>
-        <div id="punk" class="category-content"></div>
-        <div id="reggae" class="category-content"></div>
-        <div id="soul" class="category-content"></div>
-        <div id="funk" class="category-content"></div>
-        <div id="country" class="category-content"></div>
-        <div id="disco" class="category-content"></div>
-        <div id="house" class="category-content"></div>
-        <div id="trance" class="category-content"></div>
-        <div id="synthwave" class="category-content"></div>
-        <div id="latin" class="category-content"></div>
-        <div id="jazz-funk" class="category-content"></div>
-        <div id="dnb" class="category-content"></div>
-        <div id="psytrance" class="category-content"></div>
-        <div id="darkwave" class="category-content"></div>
-        <div id="industrial" class="category-content"></div>
-        <div id="folk" class="category-content"></div>
-        <div id="gospel" class="category-content"></div>
-        <div id="meditation" class="category-content"></div>
-        <div id="christmas" class="category-content"></div>
-        <div id="oldies" class="category-content"></div>
+        <nav class="categories" id="categories" aria-label="Genres"></nav>
 
-        <ul id="station-list" class="station-list"></ul>
+        <ul id="station-list" class="station-list" hidden></ul>
 
-        <audio id="audio-player"></audio>
+        <div id="notification" class="notification" role="status" aria-live="polite"></div>
 
-        <div id="notification" class="notification"></div>
+        <audio id="audio-player" preload="none"></audio>
 
-        <div class="credit">
-            <a href="https://lomz.net" target="_blank">made by lomz.net</a>
-        </div>
+        <footer class="credit">
+            <a href="https://lomz.net" target="_blank" rel="noopener">made by lomz.net</a>
+        </footer>
+    </main>
 
-        <!-- Scripts -->
-        <script src="script.js"></script>
-    </div>
+    <!-- Scripts -->
+    <script src="script.js"></script>
 </body>
 </html>
